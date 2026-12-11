@@ -1,0 +1,1 @@
+(fp_lib_table (lib (name "Pixel")(type "KiCad")(uri "${KIPRJMOD}/Pixel.pretty")(options "")(descr "A2 sockets")))

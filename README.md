@@ -3,6 +3,8 @@
 
 ## 完成品のWi-Fiを設定する
 
+初めてプログラムを入れる場合や本体が設定に応答しない場合は、[時計・天気版のUSB書き込みページ](https://y-fujimoto1009.github.io/deskbuddy-a2/install.html)で「USBで本体に書き込む」を押し、完了後にWi-Fi設定へ進みます。
+
 **[DeskBuddyのWi-Fi設定ページを開く](https://y-fujimoto1009.github.io/deskbuddy-a2/)**
 
 1. パソコンのChromeまたはEdgeで設定ページを開き、DeskBuddyの背面とパソコンをデータ通信対応のUSB-Cケーブルでつなぎます。

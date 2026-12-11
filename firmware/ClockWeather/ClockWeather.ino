@@ -86,7 +86,7 @@ void readBrowserSettings() {
       if (strcmp(command, "hello") == 0 || strcmp(command, "status") == 0) {
         JsonDocument response;
         response["device"] = "DeskBuddy";
-        response["version"] = "1.3.0";
+        response["version"] = "1.3.1";
         response["connected"] = WiFi.status() == WL_CONNECTED;
         response["ip"] = WiFi.localIP().toString();
         serializeJson(response, Serial);
@@ -351,22 +351,32 @@ void drawDetailsScreen() {
   lcd.drawRGBBitmap(0, 0, frame.getBuffer(), 240, 240);
 }
 
-void drawEye(int centerX, int centerY, int height, bool happy) {
-  int visible = 4 + lroundf((height - 4) * buddy.openness);
+// A row of overlapping discs gives the eyelids and mouth rounded tips.
+void drawFaceArc(int x, int y, int halfWidth, int bend, int radius) {
+  for (int dx = -halfWidth; dx <= halfWidth; ++dx) {
+    float u = static_cast<float>(dx) / halfWidth;
+    frame.fillCircle(x + dx, y + lroundf(bend * (1.0f - u * u)), radius, MINT);
+  }
+}
+
+void drawEye(int centerX, int centerY, int height, float smile) {
+  float closing = fminf(smile * 2.0f, 1.0f);
+  int visible = 4 + lroundf((height - 4) * buddy.openness * (1.0f - closing));
+  if (smile >= 0.5f) {
+    float curve = (smile - 0.5f) * 2.0f;
+    drawFaceArc(centerX, centerY + lroundf(4 * curve),
+                26 - lroundf(5 * curve), -lroundf(11 * curve), 2 + lroundf(2 * curve));
+    return;
+  }
   int top = centerY - visible / 2;
   int radius = min(16, visible / 2);
   frame.fillRoundRect(centerX - 28, top, 56, visible, radius, MINT);
-  if (happy && visible > 30) {
-    // Curved lower eyelids give the occasional smiling expression.
-    frame.fillCircle(centerX, centerY + visible / 2 + 12, 27, BACKGROUND);
-  }
   if (visible > 14) {
     int pupilHeight = min(26, visible - 10);
     int px = centerX + lroundf(buddy.gazeX);
     int py = centerY + constrain(lroundf(buddy.gazeY),
                                 -(visible - pupilHeight) / 2 + 3,
                                 (visible - pupilHeight) / 2 - 3);
-    if (happy) py = min(py, centerY - 3);
     frame.fillRoundRect(px - 8, py - pupilHeight / 2, 16, pupilHeight,
                         min(7, pupilHeight / 2), BACKGROUND);
     if (visible > 40) frame.fillCircle(px + 3, py - 6, 2, WHITE);
@@ -409,17 +419,27 @@ void drawBuddyScreen(uint32_t now, bool full) {
   // Transfer only these rows between once-per-second full refreshes.
   frame.fillRect(0, 48, 240, 128, BACKGROUND);
   uint32_t expression = (now - displayStarted) % 18000;
-  bool happy = expression >= 12000 && expression < 15000;
+  float smile = 0;
+  if (expression >= 12000 && expression < 15000) {
+    uint32_t edge = min(expression - 12000U, 15000U - expression);
+    float t = fminf(edge / 420.0f, 1.0f);
+    smile = t * t * (3.0f - 2.0f * t);
+  }
   bool curious = expression >= 15000;
   int bob = lroundf(2.0f * sinf(now * 0.002f));
-  drawEye(73, 104 + bob, curious ? 56 : 66, happy);
-  drawEye(167, 104 + bob, curious ? 78 : 66, happy);
-  if (happy) {
-    frame.fillCircle(44, 145 + bob, 5, 0xDAD1);
-    frame.fillCircle(196, 145 + bob, 5, 0xDAD1);
-    frame.drawLine(110, 156 + bob, 116, 162 + bob, MINT);
-    frame.drawFastHLine(116, 162 + bob, 9, MINT);
-    frame.drawLine(124, 162 + bob, 130, 156 + bob, MINT);
+  drawEye(73, 104 + bob, curious ? 56 : 66, smile);
+  drawEye(167, 104 + bob, curious ? 78 : 66, smile);
+  if (smile > 0.01f) {
+    int cheekWidth = lroundf(18 * smile);
+    if (cheekWidth >= 4) {
+      int cheekHeight = min(7, cheekWidth);
+      for (int x : {59, 181}) {
+        frame.fillRoundRect(x - cheekWidth / 2, 122 + bob, cheekWidth, cheekHeight,
+                            cheekHeight / 2, 0xFCD7);
+      }
+    }
+    drawFaceArc(120, 159 + bob - lroundf(26 * smile),
+                7 + lroundf(2 * smile), lroundf(5 * smile), 2);
   } else {
     frame.fillRoundRect(111, 157 + bob, 18, 5, 2, MINT);
   }

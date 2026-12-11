@@ -1,25 +1,25 @@
 {
   "name": "Desk Buddy",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "new_install_improv_wait_time": 0,
   "builds": [
     {
       "chipFamily": "ESP32-C3",
       "parts": [
         {
-          "path": "firmware-1.3.0/bootloader.bin",
+          "path": "firmware-1.3.1/bootloader.bin",
           "offset": 0
         },
         {
-          "path": "firmware-1.3.0/partitions.bin",
+          "path": "firmware-1.3.1/partitions.bin",
           "offset": 32768
         },
         {
-          "path": "firmware-1.3.0/boot-app.bin",
+          "path": "firmware-1.3.1/boot-app.bin",
           "offset": 57344
         },
         {
-          "path": "firmware-1.3.0/application.bin",
+          "path": "firmware-1.3.1/application.bin",
           "offset": 65536
         }
       ]
